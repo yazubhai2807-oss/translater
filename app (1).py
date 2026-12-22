@@ -1,10 +1,8 @@
 import html
 from datetime import datetime, timedelta, date
 from zoneinfo import ZoneInfo
-from io import BytesIO
 import requests
 import streamlit as st
-from gtts import gTTS
 
 st.set_page_config(page_title='LingoDesk Pro', page_icon='📚', layout='wide')
 
@@ -24,11 +22,6 @@ LANGUAGES = ['Urdu','Arabic','Hindi','Bengali','Sindhi','Punjabi','Pashto','Pers
  'Chinese (Simplified)','Chinese (Traditional)','Japanese','Korean','French','Spanish','German',
  'Italian','Portuguese','Russian','Turkish','Dutch','Indonesian','Malay','Thai','Vietnamese',
  'Greek','Hebrew','Swahili','English']
-TTS = {'Urdu':'ur','Arabic':'ar','Hindi':'hi','Bengali':'bn','Punjabi':'pa','Persian (Farsi)':'fa',
- 'Chinese (Simplified)':'zh-CN','Chinese (Traditional)':'zh-TW','Japanese':'ja','Korean':'ko',
- 'French':'fr','Spanish':'es','German':'de','Italian':'it','Portuguese':'pt','Russian':'ru',
- 'Turkish':'tr','Dutch':'nl','Indonesian':'id','Malay':'ms','Thai':'th','Vietnamese':'vi',
- 'Greek':'el','Hebrew':'he','Swahili':'sw','English':'en'}
 WMO = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
  51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',
  71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',
@@ -106,15 +99,7 @@ with tab1:
   st.text_area('Translation result',value=result,height=220)
   dcol,vcol=st.columns(2)
   dcol.download_button('⬇ Download translation',result.encode('utf-8'),file_name=f'translation_{lang.lower().replace(" ","_")}.txt',mime='text/plain',use_container_width=True)
-  if vcol.button('🔊 Prepare spoken translation',use_container_width=True):
-   code=TTS.get(lang)
-   if not code: st.warning('Text-to-speech is not configured for this language.')
-   else:
-    try:
-     with st.spinner('Creating speech audio...'):
-      buff=BytesIO(); gTTS(text=result,lang=code,slow=False).write_to_fp(buff); st.session_state['speech_audio']=buff.getvalue()
-    except Exception as e: st.error(f'Speech service error: {e}')
-  if st.session_state.get('speech_audio'): st.audio(st.session_state['speech_audio'],format='audio/mp3')
+  vcol.info('Voice input is available above. You can use your device/browser text-to-speech tools to read the translated text aloud.')
 
 with tab2:
  st.markdown('<div class="section">World desk</div><div class="panel">Country calendar & weather</div>',unsafe_allow_html=True)
@@ -151,5 +136,5 @@ with tab2:
 
 with tab3:
  st.markdown('<div class="panel">How to use LingoDesk Pro</div>',unsafe_allow_html=True)
- st.markdown('''**Translator Studio**\n1. Enter your own Groq API key.\n2. Type English text or record a voice message and transcribe it.\n3. Choose target language, style and audience.\n4. Add context or preferred terminology.\n5. Download the translation or listen to it.\n\n**Calendar & Weather**\n1. Select a country and enter a city.\n2. View its local date, time and timezone.\n3. Select a calendar date.\n4. Fetch current weather and compare today with yesterday.\n\n**Service notes**\n- Groq usage limits depend on your account.\n- Weather and city lookup use Open-Meteo and need no separate weather API key.\n- Voice input uses Groq Whisper; spoken output uses gTTS and needs internet access.''')
-st.markdown('<div class="footer">LINGODESK PRO · Words without borders ✦<br>Groq · Open-Meteo · gTTS</div>',unsafe_allow_html=True)
+ st.markdown('''**Translator Studio**\n1. Enter your own Groq API key.\n2. Type English text or record a voice message and transcribe it.\n3. Choose target language, style and audience.\n4. Add context or preferred terminology.\n5. Download the translation. Voice input is available for speech-to-text.\n\n**Calendar & Weather**\n1. Select a country and enter a city.\n2. View its local date, time and timezone.\n3. Select a calendar date.\n4. Fetch current weather and compare today with yesterday.\n\n**Service notes**\n- Groq usage limits depend on your account.\n- Weather and city lookup use Open-Meteo and need no separate weather API key.\n- Voice input uses Groq Whisper. No gTTS package is required.''')
+st.markdown('<div class="footer">LINGODESK PRO · Words without borders ✦<br>Groq · Open-Meteo</div>',unsafe_allow_html=True)
